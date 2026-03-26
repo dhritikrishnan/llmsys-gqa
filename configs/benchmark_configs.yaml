@@ -1,0 +1,40 @@
+# Benchmark configurations for GQA kernels
+# Each config is run across all implementations.
+
+defaults:
+  warmup_iters: 10
+  bench_iters: 50
+  dtype: float32
+
+# Vary sequence length (primary scaling axis)
+sequence_sweep:
+  B: 2
+  D: 64
+  configs:
+    - { H_q: 32, H_kv: 8, S: 512 }
+    - { H_q: 32, H_kv: 8, S: 1024 }
+    - { H_q: 32, H_kv: 8, S: 2048 }
+    - { H_q: 32, H_kv: 8, S: 4096 }
+
+# Vary GQA grouping ratio
+group_sweep:
+  B: 2
+  S: 1024
+  D: 64
+  configs:
+    - { H_q: 32, H_kv: 32, label: "MHA (1:1)" }
+    - { H_q: 32, H_kv: 8,  label: "GQA (4:1)" }
+    - { H_q: 32, H_kv: 4,  label: "GQA (8:1)" }
+    - { H_q: 32, H_kv: 1,  label: "MQA (32:1)" }
+
+# Causal vs non-causal
+causal_sweep:
+  B: 2
+  H_q: 32
+  H_kv: 8
+  D: 64
+  configs:
+    - { S: 1024, causal: false }
+    - { S: 1024, causal: true }
+    - { S: 2048, causal: false }
+    - { S: 2048, causal: true }

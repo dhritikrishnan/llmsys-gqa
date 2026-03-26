@@ -1,18 +1,31 @@
+# llmsys-gqa — Python dependencies
+#
+# One-time setup (login node; load modules that match your GPU jobs):
+#   module load cuda/12.6.1
+#   module load anaconda3/2024.10-1
+#   cd /ocean/projects/cis260009p/ayang4/project/llmsys-gqa
+#   python3 -m venv .venv
+#   source .venv/bin/activate
+#   pip install -U pip setuptools wheel
+#   pip install -r requirements.txt
+#   pip install -e .
+#
+# run_benchmarks.sbatch activates .venv automatically if it exists here.
+#
+# CUDA 12.4 PyTorch wheels (works on V100/L40S nodes with CUDA 12.x drivers):
+--extra-index-url https://download.pytorch.org/whl/cu124
 
-# Install with: pip install -r requirements.txt
-
+torch>=2.4.0
 numpy>=1.24
-
-
-ninja                
-
-
-pytest>=7.0
-pytest-benchmark     
-
-
-tabulate             
-tqdm                 
-matplotlib           
-pyyaml               
+ninja>=1.11
 einops>=0.8.2
+pyyaml>=6.0
+tabulate>=0.9.0
+tqdm>=4.65
+pytest>=7.0
+pytest-benchmark>=4.0
+setuptools>=65
+wheel
+
+# Optional — uncomment if you add plotting notebooks/scripts:
+# matplotlib>=3.7

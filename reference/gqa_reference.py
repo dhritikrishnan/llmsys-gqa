@@ -14,9 +14,7 @@ def gqa_reference(Q, K, V, causal=False):
 
     B, H_q, N, D = Q.shape
     B,H_kv,S,D=K.shape
-    
-    print("debug",B,H_q,N,D)
-    #print("Debug", Q.shape, K.shape, V.shape)
+
     H_kv = K.shape[1]
 
     assert H_q % H_kv == 0, f"H_q ({H_q}) must be divisible by H_kv ({H_kv})"
@@ -32,7 +30,7 @@ def gqa_reference(Q, K, V, causal=False):
 
     scores= einsum( Q, K,'b h_kv g n d, b h_kv s d -> b h_kv g n s')
     if causal:
-        upper_triangular = torch.triu(torch.ones(S, S), diagonal=1)
+        upper_triangular = torch.triu(torch.ones(S, S, device=scores.device), diagonal=1)
         mask = upper_triangular.bool()
         scores = scores.masked_fill(mask, float('-inf'))
 
@@ -41,8 +39,6 @@ def gqa_reference(Q, K, V, causal=False):
 
     out= einsum( attention, V,'b h_kv g n s, b h_kv s d -> b h_kv g n d')
 
-    print("Debug", out.shape)
-    print("Debug", B, H_q, S, D)
     out= out.view(B, H_q, N, D)
 
     return out
